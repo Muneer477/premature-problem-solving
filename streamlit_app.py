@@ -83,7 +83,7 @@ if "prediction_result" in st.session_state:
 st.divider()
 st.subheader("Try an example (optional)")
 st.write("These buttons only fill the text boxes. They do not select a model, set a label, or influence the classification. You can also type your own inputs above without choosing an example.")
-for index, name in enumerate(["Example 1 — Emotional acknowledgment", "Example 2 — Direct advice", "Example 3 — Exploratory response"]):
+for index, name in enumerate(["Example 1 — Emotional acknowledgment", "Example 2 — Advice before acknowledgment", "Example 3 — Exploratory response"]):
     st.button(name, key=f"example_{index}", on_click=load_example, args=(index,), use_container_width=True)
 
 with st.expander("How to interpret the results"):

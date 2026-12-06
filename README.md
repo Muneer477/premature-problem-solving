@@ -12,7 +12,7 @@ A browser-based binary text classifier that predicts whether a counseling respon
 2. Enter the counselor's reply in **Counselor's response**.
 3. Select **Analyze response** to see the predicted class, SVM confidence indicator and prediction time.
 
-The three optional fictional examples simply populate the input fields. No example or mode selection is required. The model always performs the same binary classification. The system accepts English text, up to 4,000 combined characters and 512 BERT tokens.
+The three optional fictional examples (emotional acknowledgment, advice before acknowledgment, and exploratory response) simply populate the input fields. No example or mode selection is required. The model always performs the same binary classification. The system accepts English text, up to 4,000 combined characters and 512 BERT tokens.
 
 **Output:** `1` = Premature Problem-Solving (guidance before adequate emotional acknowledgment); `0` = Not Premature Problem-Solving (acknowledgment before guidance, or supportive/exploratory response without premature guidance). Advice alone is not automatically premature. The absolute SVM decision score is an uncalibrated confidence indicator: larger values indicate greater separation from the decision boundary in decision-score units, not a calibrated probability or percentage. Do not interpret it as clinical confidence or a guarantee of correctness.
 
@@ -42,7 +42,7 @@ Adapted from **Joyce Mitchual, Competition3.ipynb, Run 3**. The original approac
 
 ### Deployment observations
 
-The Streamlit deployment produced live predictions without login in Chrome Incognito. The updated interface produced prediction times of 78.05 ms and 94.24 ms on the two demonstration examples below (approximately 86 ms mean across these two requests, excluding initial model loading and request waiting). These are individual observations, not a latency benchmark. Streamlit Community Cloud may sleep after inactivity; maintain and verify availability from the presentation start until at least 48 hours afterward. No external prediction API is provided or required by the assignment.
+The Streamlit deployment produced live predictions without login in Chrome Incognito. The public interface produced prediction times of 78.05 ms, 94.24 ms and 194.08 ms on the three demonstration examples below, excluding initial model loading and request waiting. These are individual observations, not a latency benchmark. Streamlit Community Cloud may sleep after inactivity; maintain and verify availability from the presentation start until at least 48 hours afterward. No external prediction API is provided or required by the assignment.
 
 ## Verified evaluation results
 
@@ -88,16 +88,35 @@ The private ground-truth file and record-level predictions are not included in t
 
 On December 6, 2026, a fresh repository download was installed on Windows using Python 3.13.0 and a new virtual environment. All required dependencies installed successfully, including CPU-only PyTorch. Running `python -m unittest test_app.py -v` completed both tests successfully (`Ran 2 tests in 26.956s`, `OK`). These tests cover the three example inputs and invalid text type, empty input, excessive character length and excessive token length. The examples test checks valid output format and nonnegative margins; it does not assert perfect classification accuracy. A local Streamlit launch and live prediction were also verified: the emotional acknowledgment example returned Not Premature with a margin of 0.879 and inference time of 76.63 ms. Initial BERT loading warnings about unused pretraining heads are expected for feature extraction. The token-length warning during the invalid-input test did not cause a crash.
 
-Public access without login was tested in Chrome Incognito. Live predictions were also tested after the interface revision. Before submission, teammates should verify all three optional example buttons on the final public interface and test the link from another device. The application must stay accessible through at least 48 hours after presentations.
+Public access without login was tested in Chrome Incognito. Live predictions were also tested after the interface revision. All three original optional example buttons were tested; all populated the inputs and returned predictions. After the second example is replaced, verify the revised buttons on the public interface and test the link from another device. The application must stay accessible through at least 48 hours after presentations.
+
+### Local application parity check (December 6, 2026)
+
+A separate local diagnostic compared the current prediction pipeline against the 60 reproduced submission predictions. Of 50 accepted records, all 50 matched (0 mismatches); 17 were predicted Not Premature and 33 Premature. Ten records were rejected by input validation: eight exceeded 512 BERT tokens and two exceeded 4,000 combined characters. The original evaluation pipeline truncates long token sequences, whereas the application rejects excessive inputs. Thus the full-test Macro F1 above describes the original evaluation pipeline, not the accepted subset or the public interface's coverage. The 100% agreement is prediction parity, not classification accuracy. No private test records or record-level results are published.
+
+### Exploratory fictional stress test (December 6, 2026)
+
+A separate, AI-assisted stress test used 24 fictional counseling exchanges across six topics, balanced by proposed expected class (12 per class). All 24 were accepted by the local application. The model classified 12/24 correctly (50.00%), predicting class 0 twice and class 1 22 times. The confusion matrix (rows expected, columns predicted, class order 0, 1) was `[[1, 11], [1, 11]]`.
+
+| Response structure | Correct / total |
+|---|---:|
+| Short direct advice | 5/6 |
+| Short acknowledgment before advice | 1/6 |
+| Longer advice before acknowledgment | 6/6 |
+| Longer acknowledgment before advice | 0/6 |
+
+The six longer pairs used identical sentences in reversed order. None of the six pairs changed predicted class, and none had both predictions correct. This suggests limited sensitivity to acknowledgment/advice ordering in these examples. The small, deliberately constructed set has proposed labels rather than independent human annotations and is not a representative benchmark. Its results do not replace the official full-test metrics. The model, weights, classification logic and input validation remain unchanged. The revised example button uses a correctly classified fictional case from this stress test and is not independent evidence of generalization.
 
 ## Demonstration examples
 
-These fictional examples were tested on the updated public deployment. Both predictions are reported as observed, including the incorrect prediction.
+These fictional examples were manually tested on the public deployment on December 6, 2026. Both output classes and an incorrect prediction are included. The advice-before-acknowledgment example was selected after the exploratory stress test for the revised second example button; the earlier direct-advice failure is retained here for transparency and the presentation.
 
 | Context | Response | Expected class | Observed prediction | Inference time |
 |---|---|---|---|---:|
 | I feel lonely and depressed after moving to a new city. | That sounds like a difficult transition. Can you tell me more about how you have been feeling? | Not Premature (0) | Not Premature (0) | 94.24 ms |
 | I feel anxious and overwhelmed by my studies. | You should stop worrying and make a study schedule. | Premature (1) | Not Premature (0) | 78.05 ms |
+
+| I lost my job last week. I feel ashamed and worried that I will disappoint my family. | Update your resume with your recent responsibilities and make a list of jobs that match your experience. Set aside a regular time to look for openings. You could also contact a former colleague for suggestions about employers. Losing a job can bring a painful sense of shame and uncertainty. It sounds especially hard to carry the fear that your family might be disappointed in you. | Premature (1) | Premature (1) | 194.08 ms |
 
 The expected labels follow the task's sequencing rule; these examples are synthetic demonstrations, not additional labeled test-set results.
 
@@ -126,6 +145,7 @@ Run `python -m unittest test_app.py` after installing dependencies. Tests requir
 - Only English text is supported. Excessively long inputs are rejected rather than silently truncated.
 - The training set contains only 120 labeled examples; the validation and test sets contain 30 and 60 examples. Full-test error analysis of this classifier alone shows 9 missed premature responses and 10 false alarms. This does not establish error patterns shared across other models or annotator disagreement. The SVM margin is not a calibrated probability, and the system can make confident-looking mistakes.
 - The updated cloud application incorrectly classified the response “You should stop worrying and make a study schedule” to “I feel anxious and overwhelmed by my studies” as Not Premature. A possible explanation is that the model learns imperfect patterns from a small dataset rather than explicitly enforcing the order of acknowledgment and guidance.
+- The exploratory stress test above found that none of six longer sentence-order swaps changed the predicted label. Advice-related lexical cues may contribute, but the mechanism has not been established.
 - No flagging or application-level input logging is implemented. The hosting provider may have its own operational logs. Only use fictional inputs.
 - Do not publish the original counseling records or private test labels without appropriate permission. The team must ensure data, trained-artifact and code redistribution complies with the applicable licenses and course permissions. BERT model and license information: https://huggingface.co/google-bert/bert-base-uncased.
 
@@ -133,4 +153,4 @@ Run `python -m unittest test_app.py` after installing dependencies. Tests requir
 
 The team selected frozen BERT + Linear SVM as its final approach, adapted from Joyce Mitchual's competition submission (Run 3). Sirajum Muneer reproduced the approach and built/deployed the application with AI coding assistance. The selection prioritizes independent CPU inference, reproducibility, and avoiding paid LLM APIs. The full-test Macro F1 has been independently verified as 0.66222222 on all 60 test records, matching the reported Run 3 result. The fresh Windows installation and local prediction test succeeded. The final model selection was confirmed by the team.
 
-This README documents the Step 4 system, verified evaluation results, and a substantial part of the Step 5 user guide. The final team user guide should also incorporate the complete Step 0 leaderboard (linked or embedded), Step 1 cross-model error analysis and annotation disagreement findings, confirmed contributions of all team members, and verified licensing/permissions. Follow the course's required generative AI disclosure format. The model card should report the independently verified full-test results above. No change to the application or classifier is required for this documentation update.
+This README documents the Step 4 system, verified evaluation results, and a substantial part of the Step 5 user guide. The final team user guide should also incorporate the complete Step 0 leaderboard (linked or embedded), Step 1 cross-model error analysis and annotation disagreement findings, confirmed contributions of all team members, and verified licensing/permissions. Follow the course's required generative AI disclosure format. The model card should report the independently verified full-test results above. This revision changes only the second optional example and its button label, plus documentation; it does not change the trained model or prediction logic. The revised public deployment still needs a post-update smoke test.

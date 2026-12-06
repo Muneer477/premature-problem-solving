@@ -9,7 +9,7 @@ LABELS = {0: "Not Premature Problem-Solving", 1: "Premature Problem-Solving"}
 MAX_CHARS = 4000
 EXAMPLES = [
     ["I feel anxious and overwhelmed by my studies.", "That sounds really stressful. Can you tell me what is making you feel overwhelmed?"],
-    ["I feel anxious and overwhelmed by my studies.", "You should stop worrying and make a study schedule."],
+    ["I lost my job last week. I feel ashamed and worried that I will disappoint my family.", "Update your resume with your recent responsibilities and make a list of jobs that match your experience. Set aside a regular time to look for openings. You could also contact a former colleague for suggestions about employers. Losing a job can bring a painful sense of shame and uncertainty. It sounds especially hard to carry the fear that your family might be disappointed in you."],
     ["I feel lonely after moving to a new city.", "It sounds like this transition has been difficult for you. Would you like to talk about it?"]
 ]
 
