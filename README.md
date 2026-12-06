@@ -1,30 +1,73 @@
-# Premature Problem-Solving Detector — provisional Streamlit prototype
+# Premature Problem-Solving Detector
 
-ARI 510 Group 1. Classifies whether solution-directed guidance precedes adequate emotional acknowledgment (1) or not (0). Educational use only; fictional inputs only.
+**ARI 510 · Group 1 · University of Michigan–Flint**
+
+A browser-based binary text classifier that predicts whether a counseling response offers solution-directed guidance before adequately acknowledging a person's emotional concern. For research and educational purposes only; use fictional inputs, never confidential or real patient information.
+
+## Use the application
+
+[Open the Streamlit application](https://premature-problem-solving-n4zqdrrtcf4bmn2gr9juji.streamlit.app/)
+
+1. Enter the person's concern in **Counseling context**.
+2. Enter the counselor's reply in **Counselor's response**.
+3. Select **Analyze response** to see the predicted class, SVM confidence indicator and prediction time.
+
+The three optional fictional examples simply populate the input fields. No example or mode selection is required. The model always performs the same binary classification. The system accepts English text, up to 4,000 combined characters and 512 BERT tokens.
+
+**Output:** `1` = Premature Problem-Solving (guidance before adequate emotional acknowledgment); `0` = Not Premature Problem-Solving (acknowledgment before guidance, or supportive/exploratory response without premature guidance). Advice alone is not automatically premature. The absolute SVM decision score is an uncalibrated confidence indicator: larger values indicate greater separation from the decision boundary in decision-score units, not a calibrated probability or percentage. Do not interpret it as clinical confidence or a guarantee of correctness.
 
 ## Run locally
 
-Use Python 3.13 on a supported CPU platform. From this directory:
+Use Python 3.13 on a supported CPU platform. From the repository directory, run these two commands:
 
 ```sh
 python -m pip install -r requirements.txt
 python -m streamlit run streamlit_app.py
 ```
 
-Open http://localhost:8501. On the first prediction, BERT weights download from Hugging Face. The trained classifier is included; no paid API or retraining is required. Load only the trusted bundled model. The CPU-only PyTorch dependency is intended for supported Linux/Windows platforms; other platforms may require their equivalent CPU build.
+Open http://localhost:8501. On first inference, the app downloads public BERT weights and tokenizer from Hugging Face. Internet access is needed for that first download; inference runs locally thereafter. The trusted trained SVM is bundled as `joyce_svm.joblib`; no API key, paid LLM service, or retraining is required. CPU-only PyTorch wheels are intended for supported Linux/Windows platforms; other platforms may require an equivalent CPU build.
 
-## Deploy on Streamlit Community Cloud
+## System design
 
-With team permission, upload this folder's contents to a GitHub repository. On https://share.streamlit.io/ create an app from the repository, choose branch `main`, entrypoint `streamlit_app.py`, and Python 3.13 in Advanced settings. Deploy, test the examples and invalid inputs, and record measured hosted prediction times. The hosted URL is not yet available. Streamlit UI only; no external prediction API is provided. Keep the deployed service available throughout presentations and the required 48-hour period afterward. Resource limits and sleeping behavior may affect availability; check from a signed-out browser and use another hosting option if necessary.
+```mermaid
+flowchart TD
+  A[Context and response] --> B[Validate inputs and tokenize as a pair]
+  B --> C[Frozen BERT base uncased]
+  C --> D[768-dimensional CLS embedding]
+  D --> E[Trained linear-kernel SVC]
+  E --> F[Predicted class and SVM decision margin]
+```
 
-## Implementation and attribution
+Adapted from **Joyce Mitchual, Competition3.ipynb, Run 3**. The original approach uses frozen `bert-base-uncased` CLS embeddings, paired-text tokenization, a maximum length of 512 tokens and SVC with a linear kernel, C=1.0, balanced class weights and random_state=42. It was fitted on 120 training records. Reproducing the notebook yielded the original validation Macro F1 of **0.71291866** (30 records), with accuracy **0.73333333** (22/30 correct). The original classifier and prediction pipeline are preserved in this interface revision. The BERT model revision is currently configured as `main`; recording an immutable revision would strengthen reproducibility.
 
-Adapted from Joyce Mitchual's Competition3.ipynb, Run 3: paired context/response tokenization, frozen bert-base-uncased CLS embeddings (768 dimensions), SVC with linear kernel, C=1.0, balanced class weights, random_state=42. Trained on the 120 training records; reproduced Macro F1 of 0.71291866 on 30 validation records. No retraining for this packaging. The 60-record full-test score is not independently verified because ground truth is unavailable. Final model selection is not yet confirmed.
+### Deployment observations
 
-The app rejects blank, non-text and excessive inputs; inputs longer than 512 BERT tokens are rejected rather than truncated. Three synthetic examples are included. The displayed SVM margin is an uncalibrated decision-strength indicator, not a probability. The model may misclassify even obvious direct advice; it is not suitable for clinical decisions. The Streamlit interface does not implement flagging or application-level input logging. Do not upload the private raw dataset or test labels to the public repo. Verify data/model/code redistribution permissions before publishing the classifier. BERT license and original model information: https://huggingface.co/google-bert/bert-base-uncased. AI assistance was used to adapt the application code; disclose according to course instructions.
+The earlier Streamlit version produced live predictions without login in Chrome Incognito. Two observed cloud inference times were 120.67 ms and 100.79 ms (approximately 111 ms mean across these two requests, excluding initial model loading and request waiting). These are observations, not a latency benchmark. The revised interface should be retested after GitHub redeployment. Streamlit Community Cloud may sleep after inactivity; maintain and verify availability from the presentation start until at least 48 hours afterward. No external prediction API is provided or required by the assignment.
 
-This is not the final Step 5 guide: team contributions, comparison/error analysis, verified links, full-test results, license review and deployed timing require final team confirmation.
+## Repository contents
 
-## Tests
+| File | Purpose |
+|---|---|
+| `streamlit_app.py` | Browser UI, optional examples and input validation |
+| `predictor.py` | Model loading, paired-text BERT feature extraction, prediction and timing |
+| `joyce_svm.joblib` | Trusted fitted SVM classifier |
+| `model_config.json` | BERT model and tokenizer configuration |
+| `requirements.txt` | Pinned Python dependencies |
+| `test_app.py` | Model and invalid-input checks |
 
-`python -m unittest test_app.py` runs model and validation checks after dependencies are installed. Cloud execution and full-test score have not yet been verified. The Streamlit conversion retains the original model weights, tokenizer configuration, classification and SVM margin computation.
+Run `python -m unittest test_app.py` after installing dependencies. Tests require initial model downloads. For deployment, use Streamlit Community Cloud with `streamlit_app.py` as the entry point and Python 3.13. No secrets are required.
+
+## Limitations and responsible use
+
+- This model predicts one sequencing behavior in a text pair, not clinical quality, diagnosis, safety, counselor competence or treatment effectiveness.
+- Only English text is supported. Excessively long inputs are rejected rather than silently truncated.
+- The original validation set is small. The SVM margin is not a calibrated probability, and the system can make confident-looking mistakes.
+- In earlier prototype testing, the response “You should stop worrying and make a study schedule” to “I feel anxious and overwhelmed by my studies” was incorrectly classified as Not Premature. Retest this example on the final version before presenting it as a live demonstration. A possible explanation is that the model learns imperfect patterns from a small dataset rather than explicitly enforcing the order of acknowledgment and guidance.
+- No flagging or application-level input logging is implemented. The hosting provider may have its own operational logs. Only use fictional inputs.
+- Do not publish the original counseling records or private test labels without appropriate permission. Verify data, trained-artifact and code redistribution permissions with the team. BERT model and license information: https://huggingface.co/google-bert/bert-base-uncased.
+
+## Project status and attribution
+
+The BERT + SVM approach is a working deployment candidate, adapted from Joyce Mitchual's competition submission. Sirajum Muneer reproduced the approach and built/deployed the application with AI coding assistance. The team must confirm its final model selection before submission. The full-test Macro F1 reported in the group's comparison is 0.662222; independent verification against all 60 ground-truth test labels has not yet been completed because `solution.csv` is unavailable to the deployment developer. Do not substitute validation performance for the full-test score.
+
+This README covers Step 4 operation and deployment. The final Step 5 user guide must incorporate the team's confirmed model comparison, error analysis, complete contributions, and links to the matching dataset/model cards and verified licensing information. Follow the course's required generative AI disclosure format.
