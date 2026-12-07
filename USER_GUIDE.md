@@ -9,7 +9,7 @@
 - [View Joyce Mitchual’s original model notebook](https://colab.research.google.com/drive/1KcpOo-HKvVmYjcKf0qea1vu6qHnq3EnJ?usp=sharing)
 - [View the full leaderboard: 31 submissions ranked by Macro F1 on all 60 test records](https://docs.google.com/spreadsheets/d/1pZhYrkurt84R3DouqXc8expUMk5jERZCbWiaDbZvrTM/edit?usp=sharing)
 
-Dataset access: Start with the dataset card. The team found that the viewer returns a 404 when signed out. If you are the instructor or GSI, sign in to Hugging Face. If the records are still unavailable, contact Octavio Clamont Bello. Do not redistribute the counseling text.
+Dataset access: Start with the dataset card. The team found that the viewer returns a 404 when signed out. If the records are still unavailable, contact Octavio Clamont Bello (octavioc@umich.edu). Do not redistribute the counseling text.
 
 ## Introduction
 
