@@ -1,0 +1,87 @@
+# Premature Problem-Solving Detector
+
+## Project hub
+
+- [Try the detector: Streamlit app](https://premature-problem-solving-n4zqdrrtcf4bmn2gr9juji.streamlit.app/)
+- [Get the code: GitHub repository](https://github.com/Muneer477/premature-problem-solving)
+- [Read the model card: BERT + linear SVM](https://huggingface.co/OctavioClamont/ari510-bert-svm-premature-problem-solving)
+- [Read the dataset card: sources, splits and annotation process](https://huggingface.co/datasets/OctavioClamont/Detecting_Premature_Problem_Solving_in_Counseling_Responses/blob/main/README.md)
+- [View Joyce Mitchual’s original model notebook](https://colab.research.google.com/drive/1KcpOo-HKvVmYjcKf0qea1vu6qHnq3EnJ?usp=sharing)
+- [View the full leaderboard: 31 submissions ranked by Macro F1 on all 60 test records](https://docs.google.com/spreadsheets/d/1pZhYrkurt84R3DouqXc8expUMk5jERZCbWiaDbZvrTM/edit?usp=sharing)
+
+Dataset access: Start with the dataset card. The team found that the viewer returns a 404 when signed out. If you are the instructor or GSI, sign in to Hugging Face. If the records are still unavailable, contact Octavio Clamont Bello. Do not redistribute the counseling text.
+
+## Introduction
+
+When someone describes a difficult situation, does the reply acknowledge how they feel before offering a solution? This app reads a concern and a reply together and predicts the order of those two events. Giving advice is not itself a reason to flag a response.
+
+Use the app to explore how a classifier interprets written English exchanges. Enter fictional examples only, not patient records or identifying details. The result is not a measure of counselor competence, advice quality or clinical safety.
+
+## Usage
+
+1. Open the Streamlit app from the project hub. Choose one of the three example buttons, or fill in both “Counseling context” and “Counselor’s response.”
+
+2. Select “Analyze response.” Label 1 means the model predicts that advice came before adequate acknowledgment. Label 0 means it predicts acknowledgment came first, or that the response stayed supportive or exploratory without moving prematurely into advice.
+
+3. Read the exchange alongside the prediction. The SVM margin shows distance from the classifier’s decision boundary in decision-score units, not the probability that the prediction is correct. Use “Clear” to try another pair.
+
+### Two examples to try
+
+Built-in Example 2: A fictional client worries about disappointing their family after losing a job. The reply offers résumé and job-search advice before addressing the shame they describe. The hosted app returned Premature Problem-Solving (1), with a margin of 1.101. This matched the intended sequence.
+
+A counterexample: Enter “I feel anxious and overwhelmed by my studies.” For the reply, enter “You should stop worrying and make a study schedule.” The expected label is 1 because advice comes immediately. In the team’s test the app returned 0, even on this short, direct example.
+
+### Run it locally
+
+Download or clone the GitHub repository. In a fresh Python 3.13 environment, open a terminal in the folder containing streamlit_app.py and run:
+
+```bash
+python -m pip install -r requirements.txt
+python -m streamlit run streamlit_app.py
+```
+
+Open the local URL printed in the terminal (normally http://localhost:8501). The first run needs internet to fetch BERT. The fitted classifier is included; no retraining or paid API key is needed. The documented installation was tested on Windows; the pinned CPU PyTorch package may need a platform-specific equivalent on macOS. This app has no public prediction API.
+
+## Documentation
+
+### How a prediction is made
+
+Streamlit passes the two text fields to the Python predictor. It rejects empty fields and exchanges over 4,000 characters or 512 BERT tokens, including special tokens. If an exchange is too long, try a shorter fictional example; removing the opening sentence could change the label.
+
+A Hugging Face tokenizer encodes the two texts as a pair. A frozen bert-base-uncased encoder on CPU converts the pair into 768 numbers from its first token ([CLS]). Frozen means the team did not retrain BERT. A scikit-learn linear support vector classifier (C = 1.0, balanced class weights) uses those numbers to predict 0 or 1. Streamlit shows the class name, margin and prediction time.
+
+The team labeled 210 existing counseling exchanges: 120 for training, 30 for validation, and 60 held out for testing. For the original annotation question (“Did acknowledgment come before problem-solving?”), Potato NO maps to 1 and YES maps to 0. Majority vote determined the reference labels where multiple votes were available; Octavio’s annotation resolved five ties.
+
+### Why we chose Joyce’s model
+
+Luke compared these four participants’ runs on all 60 held-out pairs. Macro F1 is the average of the two classes’ F1 scores, giving each class equal weight. These are full-test results, not Kaggle’s public-half scores.
+
+| Participant / approach | Full-test Macro F1 |
+|---|---|
+| Roshkrishna Ranjith — Claude zero-shot with guidelines/examples | 0.7129 |
+| MD Sirajum Muneer — GPT-6 zero-shot | 0.7101 |
+| Reshu Jain — zero-shot language model | 0.6851 |
+| Joyce Mitchual — frozen BERT + linear SVM, Run 3 | 0.6622 |
+
+Joyce’s run placed fourth in this comparison and fifth among all 31 submissions. We chose it for deployment because it runs locally on CPU without a paid inference service. It also outscored the stratified-random (0.4628), TF-IDF + logistic regression (0.4579), and majority-class (0.3814) baselines.
+
+## Contributions
+
+The team adapted English counseling exchanges from Amod/mental_health_counseling_conversations via the cleaned arafatanam/Mental-Health-Couseling dataset. We created the sequencing labels and evaluation task, not the original exchanges or the pretrained BERT model.
+
+- **MD Sirajum Muneer** evaluated the traditional and zero-shot baselines, reproduced and tested the selected classifier, and built and deployed the Streamlit app.
+- **Luke Stemmerich** ranked all 31 submissions by full-test Macro F1, compared candidate models, and analyzed shared prediction errors and human annotation disagreements.
+- **Octavio Clamont Bello** merged the annotation files, resolved five tied votes, and prepared the dataset and model documentation on Hugging Face.
+- **William Elder** configured the private Kaggle competition, set up Macro F1 scoring and the public/private test split, tested scoring with sandbox submissions, and wrote the user guide and project hub.
+
+Classmate credit: Joyce Mitchual’s Competition3.ipynb notebook, Run 3 (Kaggle submission 58863411), supplied the frozen BERT + linear SVM approach. Our team reproduced that classifier and built the application around it.
+
+## Limitations
+
+The model classified 41 of 60 test pairs correctly: 10 replies were incorrectly flagged as premature and 9 premature replies were missed. In Luke’s five-submission comparison, all five missed seven of the same cases. Two of them, DIST-047 and DIST-088, were labeled 1 by the reference but predicted 0 by all five. That pattern identifies a failure; it does not prove why the models made it.
+
+The reference labels can also be debatable. On SHARED-025, four annotators answered YES to the acknowledgment-first question and two answered NO; the final class was 0. At least one evaluated submission predicted 1. A mismatch with the reference is not evidence that the reply was clinically inappropriate.
+
+The app does not reliably detect changes in sentence order. In six constructed pairs, reversing the sentences changed the intended label but never changed the prediction. Across 24 fictional stress-test examples, it matched 12 intended labels. These examples probe a weakness; they are not a representative test set.
+
+Coverage differs from offline scoring: the evaluation pipeline truncated long text, while the app rejects it. The app accepted 50 of the 60 test pairs and matched the offline pipeline on all 50. Eight exceeded the token limit and two exceeded the character limit. Matching the pipeline is not the same as matching a human label.
