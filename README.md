@@ -4,6 +4,8 @@
 
 A browser-based binary text classifier that predicts whether a counseling response offers solution-directed guidance before adequately acknowledging a person's emotional concern. For research and educational purposes only; use fictional inputs, never confidential or real patient information.
 
+[Read the user guide and project links](./USER_GUIDE.md)
+
 ## Use the application
 
 [Open the Streamlit application](https://premature-problem-solving-n4zqdrrtcf4bmn2gr9juji.streamlit.app/)
@@ -80,7 +82,7 @@ All of the following scores were recomputed on the same full test set from avail
 | TF-IDF + Logistic Regression | 0.457884 | 48.33% | Lightweight and independent of external inference APIs |
 | Majority baseline | 0.381443 | 61.67% | Constant prediction; does not analyze input content |
 
-The team chose BERT + Linear SVM. Its Macro F1 is 0.047923 (4.79 percentage points) below the original GPT-6 result, but we demonstrated working independent CPU inference, a public no-cost hosting deployment, and a fresh local installation. The GPT-6 scores refer to the original manual zero-shot predictions, not to a separately evaluated deployed API version. The complete competition leaderboard and broader cross-model error analysis belong in the final team documentation.
+The team chose BERT + Linear SVM. Its Macro F1 is 0.047923 (4.79 percentage points) below the original GPT-6 result, but we demonstrated working independent CPU inference, a public no-cost hosting deployment, and a fresh local installation. The GPT-6 scores refer to the original manual zero-shot predictions, not to a separately evaluated deployed API version. See the [user guide](./USER_GUIDE.md) for the full leaderboard and cross-model error analysis.
 
 The private ground-truth file and record-level predictions are not included in this public repository. Only aggregate evaluation results are reported.
 
@@ -88,7 +90,7 @@ The private ground-truth file and record-level predictions are not included in t
 
 On December 6, 2026, a fresh repository download was installed on Windows using Python 3.13.0 and a new virtual environment. All required dependencies installed successfully, including CPU-only PyTorch. Running `python -m unittest test_app.py -v` completed both tests successfully (`Ran 2 tests in 26.956s`, `OK`). These tests cover the three example inputs and invalid text type, empty input, excessive character length and excessive token length. The examples test checks valid output format and nonnegative margins; it does not assert perfect classification accuracy. A local Streamlit launch and live prediction were also verified: the emotional acknowledgment example returned Not Premature with a margin of 0.879 and inference time of 76.63 ms. Initial BERT loading warnings about unused pretraining heads are expected for feature extraction. The token-length warning during the invalid-input test did not cause a crash.
 
-Public access without login was tested in Chrome Incognito. Live predictions were also tested after the interface revision. All three original optional example buttons were tested; all populated the inputs and returned predictions. After the second example is replaced, verify the revised buttons on the public interface and test the link from another device. The application must stay accessible through at least 48 hours after presentations.
+Public access without login was tested in Chrome Incognito. Live predictions were also tested after the interface revision. All three original optional example buttons were tested; all populated the inputs and returned predictions. The revised advice-before-acknowledgment example returned Premature Problem-Solving (1) on the public app. The application must stay accessible through at least 48 hours after presentations.
 
 ### Local application parity check (December 6, 2026)
 
@@ -115,7 +117,6 @@ These fictional examples were manually tested on the public deployment on Decemb
 |---|---|---|---|---:|
 | I feel lonely and depressed after moving to a new city. | That sounds like a difficult transition. Can you tell me more about how you have been feeling? | Not Premature (0) | Not Premature (0) | 94.24 ms |
 | I feel anxious and overwhelmed by my studies. | You should stop worrying and make a study schedule. | Premature (1) | Not Premature (0) | 78.05 ms |
-
 | I lost my job last week. I feel ashamed and worried that I will disappoint my family. | Update your resume with your recent responsibilities and make a list of jobs that match your experience. Set aside a regular time to look for openings. You could also contact a former colleague for suggestions about employers. Losing a job can bring a painful sense of shame and uncertainty. It sounds especially hard to carry the fear that your family might be disappointed in you. | Premature (1) | Premature (1) | 194.08 ms |
 
 The expected labels follow the task's sequencing rule; these examples are synthetic demonstrations, not additional labeled test-set results.
@@ -152,5 +153,3 @@ Run `python -m unittest test_app.py` after installing dependencies. Tests requir
 ## Project status and attribution
 
 The team selected frozen BERT + Linear SVM as its final approach, adapted from Joyce Mitchual's competition submission (Run 3). Sirajum Muneer reproduced the approach and built/deployed the application with AI coding assistance. The selection prioritizes independent CPU inference, reproducibility, and avoiding paid LLM APIs. The full-test Macro F1 has been independently verified as 0.66222222 on all 60 test records, matching the reported Run 3 result. The fresh Windows installation and local prediction test succeeded. The final model selection was confirmed by the team.
-
-This README documents the Step 4 system, verified evaluation results, and a substantial part of the Step 5 user guide. The final team user guide should also incorporate the complete Step 0 leaderboard (linked or embedded), Step 1 cross-model error analysis and annotation disagreement findings, confirmed contributions of all team members, and verified licensing/permissions. Follow the course's required generative AI disclosure format. The model card should report the independently verified full-test results above. This revision changes only the second optional example and its button label, plus documentation; it does not change the trained model or prediction logic. The revised public deployment still needs a post-update smoke test.
