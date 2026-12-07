@@ -69,10 +69,10 @@ Joyce’s run placed fourth in this comparison and fifth among all 31 submission
 
 The team adapted English counseling exchanges from Amod/mental_health_counseling_conversations via the cleaned arafatanam/Mental-Health-Couseling dataset. We created the sequencing labels and evaluation task, not the original exchanges or the pretrained BERT model.
 
-- **MD Sirajum Muneer** evaluated the traditional and zero-shot baselines, reproduced and tested the selected classifier, and built and deployed the Streamlit app.
+- **MD Sirajum Muneer** evaluated the competition baselines, reproduced Joyce Mitchual’s selected BERT + linear SVM model, and independently verified its Macro F1 on all 60 test records. He built the prediction pipeline and Streamlit interface, implemented input validation and automated tests, deployed and tested the public app, and ran reproducibility checks and synthetic stress tests. He wrote the technical README and prepared the demonstration examples.
 - **Luke Stemmerich** ranked all 31 submissions by full-test Macro F1, compared candidate models, and analyzed shared prediction errors and human annotation disagreements.
 - **Octavio Clamont Bello** merged the annotation files, resolved five tied votes, and prepared the dataset and model documentation on Hugging Face.
-- **William Elder** configured the private Kaggle competition, set up Macro F1 scoring and the public/private test split, tested scoring with sandbox submissions, and wrote the user guide and project hub.
+- **William Elder** configured and tested the private Kaggle competition, including Macro F1 scoring, the public/private leaderboard split, and sandbox submissions. He authored and published the Phase 3 user guide and project hub, integrated them with the technical README, and coordinated the final documentation handoff.
 
 Classmate credit: Joyce Mitchual’s Competition3.ipynb notebook, Run 3 (Kaggle submission 58863411), supplied the frozen BERT + linear SVM approach. Our team reproduced that classifier and built the application around it.
 
