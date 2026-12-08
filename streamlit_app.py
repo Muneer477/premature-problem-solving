@@ -9,7 +9,7 @@ from predictor import load_pipeline, make_predictor, EXAMPLES
 
 st.set_page_config(page_title="Premature Problem-Solving Detector", page_icon="📝", layout="centered")
 st.title("Premature Problem-Solving Detector")
-st.caption("ARI 510 · Group 1 · BERT + Linear SVM")
+st.caption("ARI 510 · Group 5 · BERT + Linear SVM")
 st.write("Enter a person's concern and a counselor's response. The model predicts whether the response moves into solutions before adequately acknowledging the person's emotional concerns.")
 st.warning("Research and educational use only. Not a clinical or safety assessment. Use fictional text only; do not enter confidential or real patient information.")
 
